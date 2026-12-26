@@ -25,7 +25,7 @@ addEventListener('keydown', e => { if (keyFn && !e.ctrlKey && !e.metaKey && !e.a
 function route() {
   if (leave) { const f = leave; leave = null; try { f(); } catch (e) { } } keyFn = null; A.stop(); A.stopUrl(); A.micOff(); A.speakAs = 'l'; closeW();
   const p = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'), k = p[0]; const f = V[k] || V[''];
-  document.body.dataset.s = k || 'bugun'; $$('#nav a').forEach(a => { const on = a.dataset.k === (k === 'yaz' || k === 'kaynak' || k === 'ayar' || k === 'kur' ? 'bosluk' : k === 'yol' ? '' : k); a.toggleAttribute('aria-current', on); if (on) a.setAttribute('aria-current', 'page'); });
+  document.body.dataset.s = k || 'bugun'; $$('#nav a').forEach(a => { const on = a.dataset.k === (k === 'yaz' || k === 'kaynak' || k === 'ayar' || k === 'kur' || k === 'esit' ? 'bosluk' : k === 'yol' ? '' : k); a.toggleAttribute('aria-current', on); if (on) a.setAttribute('aria-current', 'page'); });
   f(...p.slice(1)); if (p.length === 1) hero(); scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -66,7 +66,7 @@ V[''] = () => {
   A.show(`<section class="hero today" data-c="${n ? n[0] : 's'}"><p class="day en">Today I have remembered ${gap('w', d.w, 'kelime', 'kelime')} words, fixed ${gap('s', d.s, 'kural', 'kural')} sentences, listened for ${gap('l', A.min(d.l), 'dinle', 'dinle')} minutes, spoken for ${gap('p', A.min(d.p), 'konus', 'konuş')} minutes and read ${gap('r', d.r, 'oku', 'oku')} words.</p>
   <div class="next">${!S().placed ? `<a class="btn" href="#/olc">Önce seviyeni ölç (4 dakika)</a><p class="soft">Yolun buna göre başlayacak. Atlarsan A1'den başlarsın.</p>` : n ? `<a class="btn" href="#/${n[3]}">${esc(n[2])}</a>` : `<p class="done">Bugünün beş boşluğu doldu.</p><a class="btn" href="#/bosluk/kapat">Bir tur daha: boşluk kapat</a>`}</div></section>
   <div class="hm"><div class="road">${unitH(cur, true)}${C[ci + 1] ? unitH(C[ci + 1]) : ''}<p class="links"><a class="btn2" href="#/yol">Bütün üniteler</a></p></div>
-  <aside class="side"><h2>Bu hafta</h2><p class="wk">${wk}</p><p class="soft">${nd ? `Son yedi günün ${nd === 7 ? 'hepsinde' : nd + ' gününde'} çalıştın.` : 'Çalıştığın günler burada dolacak.'}</p><p class="quick"><a href="#/hizli">5 dakikam var</a>${gaps ? `<a href="#/bosluk">Kapatılacak ${gaps} boşluk</a>` : ''}<a href="#/yaz">Yazma ödevi</a>${A.kur && !A.kurulu() ? '<a href="#/kur">Telefona kur</a>' : ''}</p></aside></div>`, {}, 'home');
+  <aside class="side"><h2>Bu hafta</h2><p class="wk">${wk}</p><p class="soft">${nd ? `Son yedi günün ${nd === 7 ? 'hepsinde' : nd + ' gününde'} çalıştın.` : 'Çalıştığın günler burada dolacak.'}</p><p class="quick"><a href="#/hizli">5 dakikam var</a>${gaps ? `<a href="#/bosluk">Kapatılacak ${gaps} boşluk</a>` : ''}<a href="#/yaz">Yazma ödevi</a>${A.esit && !A.esit.bagli() ? '<a href="#/esit">Öbür cihazlarla eşitle</a>' : ''}${A.kur && !A.kurulu() ? '<a href="#/kur">Telefona kur</a>' : ''}</p></aside></div>`, {}, 'home');
 };
 
 /* Ders yolu: her ünite bir kural, onunla aynı seviyeden bölümler, bir konuşma ve arada bir öykü */

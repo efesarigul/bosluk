@@ -402,3 +402,4 @@ textarea.line + .soft{margin-top:16px}
 /* telefona kurma ve ses indirme */
 .kr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 14px;min-height:48px}
 .krs{margin:18px 0;display:grid;gap:10px;max-width:560px}
+.ekin{width:100%;margin-top:6px;background:var(--field);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit}
