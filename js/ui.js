@@ -61,12 +61,12 @@ function plan() {
 }
 V[''] = () => {
   const d = A.day(), G = A.GOAL; const gap = (k, val, href, cap) => `<a class="gap" data-c="${k}" href="#/${href}" style="--p:${Math.min(1, (d[k] || 0) / G[k]).toFixed(3)}" aria-label="${cap}: ${val}"><b>${val || ''}</b><small>${cap}</small></a>`;
-  const n = plan(), gaps = A.leech().length + A.weakUnits().length + Object.keys(S().e).length; const days = [...Array(7)].map((_, i) => { const x = S().d[A.dayKey(Date.now() - (6 - i) * A.DAY)]; return x && (x.w + x.s + x.l / 60 + x.p / 60 + x.r / 50) >= 5; }); const nd = days.filter(Boolean).length;
-  const C = course(), ci = Math.max(0, C.findIndex(u => u.on)), cur = C[ci]; const wk = days.map((f, i) => `<span class="${f ? 'f' : ''}">${f ? A.ico('ok') : ''}<small>${['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'][new Date(Date.now() - (6 - i) * A.DAY).getDay()]}</small></span>`).join('');
+  const n = plan(), gaps = A.leech().length + A.weakUnits().length + Object.keys(S().e).length;
+  const C = course(), ci = Math.max(0, C.findIndex(u => u.on)), cur = C[ci];
   A.show(`<section class="hero today" data-c="${n ? n[0] : 's'}"><p class="day en">Today I have remembered ${gap('w', d.w, 'kelime', 'kelime')} words, fixed ${gap('s', d.s, 'kural', 'kural')} sentences, listened for ${gap('l', A.min(d.l), 'dinle', 'dinle')} minutes, spoken for ${gap('p', A.min(d.p), 'konus', 'konuş')} minutes and read ${gap('r', d.r, 'oku', 'oku')} words.</p>
   <div class="next">${!S().placed ? `<a class="btn" href="#/olc">Önce seviyeni ölç (4 dakika)</a><p class="soft">Yolun buna göre başlayacak. Atlarsan A1'den başlarsın.</p>` : n ? `<a class="btn" href="#/${n[3]}">${esc(n[2])}</a>` : `<p class="done">Bugünün beş boşluğu doldu.</p><a class="btn" href="#/bosluk/kapat">Bir tur daha: boşluk kapat</a>`}</div></section>
   <div class="hm"><div class="road">${unitH(cur, true)}${C[ci + 1] ? unitH(C[ci + 1]) : ''}<p class="links"><a class="btn2" href="#/yol">Bütün üniteler</a></p></div>
-  <aside class="side"><h2>Bu hafta</h2><p class="wk">${wk}</p><p class="soft">${nd ? `Son yedi günün ${nd === 7 ? 'hepsinde' : nd + ' gününde'} çalıştın.` : 'Çalıştığın günler burada dolacak.'}</p><p class="quick"><a href="#/hizli">5 dakikam var</a>${gaps ? `<a href="#/bosluk">Kapatılacak ${gaps} boşluk</a>` : ''}<a href="#/yaz">Yazma ödevi</a>${A.esit && !A.esit.bagli() ? '<a href="#/esit">Öbür cihazlarla eşitle</a>' : ''}${A.kur && !A.kurulu() ? '<a href="#/kur">Telefona kur</a>' : ''}</p></aside></div>`, {}, 'home');
+  <aside class="side">${A.seriKutu()}<p class="quick"><a href="#/hizli">5 dakikam var</a>${gaps ? `<a href="#/bosluk">Kapatılacak ${gaps} boşluk</a>` : ''}<a href="#/yaz">Yazma ödevi</a>${A.esit && !A.esit.bagli() ? '<a href="#/esit">Öbür cihazlarla eşitle</a>' : ''}${A.kur && !A.kurulu() ? '<a href="#/kur">Telefona kur</a>' : ''}</p></aside></div>`, {}, 'home');
 };
 
 /* Ders yolu: her ünite bir kural, onunla aynı seviyeden bölümler, bir konuşma ve arada bir öykü */

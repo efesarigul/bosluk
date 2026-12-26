@@ -39,13 +39,13 @@ const koy = async veri => {
   const body = JSON.stringify(Object.assign({ message: 'İlerleme', content: veri }, m.sha ? { sha: m.sha } : {})), r = await cagir(yolu(), { method: 'PUT', body, keepalive: body.length < 6e4 }); if (r.status === 409 || r.status === 422) return false; if (r.status === 404) throw new Hata('yok'); if (!r.ok) throw new Hata(r.status); return (await r.json()).content.sha;
 };
 const yolu = () => `/repos/${m.d}/contents/${DOSYA}`;
-const bos = s => !s.placed && !Object.keys(s.c).length && !Object.keys(s.t).length && !Object.keys(s.d).some(k => Object.values(s.d[k]).some(Boolean));
+const bos = s => !s.placed && !Object.keys(s.c).length && !Object.keys(s.t).length && !Object.keys(s.d).some(k => Object.entries(s.d[k]).some(([a, b]) => b && !a.startsWith('u:')));
 
 async function al() { /* ortak kaydı getirip buradakiyle birleştir */
   const j = await cek(); if (!j) return; if (j.yok) { if (m.katil) throw new Hata('kodyok'); m.sha = ''; m.etag = ''; m.kirli = 1; return; }
   const u = await ac(j.veri); delete m.katil; const s = A.S, ilk = !m.son;
-  if (ilk) { if (bos(s)) { s.ts = 0; s.rz = u.rz; } else s.rz = u.rz = Math.max(s.rz || 0, u.rz || 0); } /* ilk bağlantıda iki tarafın çalışması da kalır */
-  const once = JSON.stringify([s.c, s.d, s.lv, s.placed, s.t, s.g]); const y = A.merge(s, u); y.ts = Math.max(s.ts || 0, u.ts || 0); A.S = y; if (ilk && !bos(s)) m.kirli = 1;
+  if (ilk) { if (bos(s)) { s.ts = 0; s.rz = u.rz; } else { s.rz = u.rz = Math.max(s.rz || 0, u.rz || 0); if (!s.placed && u.placed) s.ts = 0; } } /* ilk bağlantıda iki tarafın çalışması da kalır */
+  const once = JSON.stringify([s.c, s.d, s.lv, s.placed, s.t, s.g]); const y = A.merge(s, u); y.ts = Math.max(s.ts || 0, u.ts || 0); A.S = y; if (ilk) m.kirli = 1;
   await local.save(y); m.sha = j.sha; m.etag = j.etag; yaz(); A.theme(); if (once !== JSON.stringify([y.c, y.d, y.lv, y.placed, y.t, y.g]) && !location.hash.slice(2)) V['']();
 }
 async function gonder() {
