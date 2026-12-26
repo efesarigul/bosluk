@@ -409,3 +409,4 @@ textarea.line + .soft{margin-top:16px}
 .sr h2{margin-top:6px}
 .srp{max-width:330px;height:15px;margin:12px 0 8px;border-radius:9px;background:var(--line);overflow:hidden}.srp::before{content:"";display:block;height:100%;width:calc(var(--p)*100%);background:var(--r);border-radius:9px}
 @media (max-width:1079px){.side{order:-1}}
+.tsay{font-size:1.7rem;font-weight:700;line-height:1.25;margin:0 0 4px;font-variant-numeric:tabular-nums}
