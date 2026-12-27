@@ -410,3 +410,9 @@ textarea.line + .soft{margin-top:16px}
 .srp{max-width:330px;height:15px;margin:12px 0 8px;border-radius:9px;background:var(--line);overflow:hidden}.srp::before{content:"";display:block;height:100%;width:calc(var(--p)*100%);background:var(--r);border-radius:9px}
 @media (max-width:1079px){.side{order:-1}}
 .tsay{font-size:1.7rem;font-weight:700;line-height:1.25;margin:0 0 4px;font-variant-numeric:tabular-nums}
+
+/* seviye ölçümü: tanım satırları ve altı kelime */
+.esl{margin:18px 0 6px;display:grid;gap:8px}.esl button,.esl p{display:grid;grid-template-columns:1fr minmax(6.5em,auto);gap:14px;align-items:center;text-align:left;margin:0;padding:13px 16px;border:2px solid var(--line);border-radius:15px;background:var(--card);color:inherit;font-size:18px;line-height:1.35}
+.esl .on{border-color:var(--act)}.esl b{text-align:right}.esl .hole{min-width:5em}
+.opts.kw{grid-template-columns:repeat(3,1fr)}.opts.kw button{justify-content:center;padding:14px 6px;overflow-wrap:anywhere}.opts.kw .x{opacity:.45}
+@media (max-width:520px){.opts.kw{grid-template-columns:1fr 1fr;gap:9px}.esl button,.esl p{padding:11px 13px;font-size:17px}}

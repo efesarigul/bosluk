@@ -17,7 +17,7 @@ A.dayKey = t => { const d = new Date(A.dayStart(t)); return d.getFullYear() + '-
 
 /* ---------- Durum ---------- */
 const KEY = 'bosluk.v1';
-const blank = () => ({ v: 1, lv: 'A1', placed: 0, perDay: 10, c: {}, k: {}, x: {}, want: [], g: {}, e: {}, t: {}, d: {}, sp: [], rd: [], wr: {}, sn: {}, set: { theme: '', voice: '', rate: 1 }, size: 0 });
+const blank = () => ({ v: 1, lv: 'A1', placed: 0, perDay: 10, c: {}, k: {}, x: {}, want: [], g: {}, e: {}, t: {}, d: {}, sp: [], rd: [], wr: {}, sn: {}, olc: null, lvt: 0, set: { theme: '', voice: '', rate: 1 }, size: 0 });
 A.S = blank();
 A.store = {
   async load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
@@ -38,7 +38,9 @@ A.merge = (a, b) => {
   const by = (k, f) => { r[k] = Object.assign({}, o[k]); for (const i in n[k]) r[k][i] = i in r[k] ? f(r[k][i], n[k][i]) : n[k][i]; }; const card = (x, y) => y[3] !== x[3] ? (y[3] > x[3] ? y : x) : y[1] >= x[1] ? y : x;
   by('c', card); by('e', card); by('k', (x, y) => y); by('x', (x, y) => y); by('g', (x, y) => Object.assign({}, y.n >= x.n ? y : x, { d: [...new Set([...(x.d || []), ...(y.d || [])])] })); by('t', (x, y) => Object.assign({}, x, y)); by('sn', (x, y) => y); by('ch', (x, y) => y); by('ro', (x, y) => y); by('wr', (x, y) => y.d >= x.d ? y : x);
   by('d', (x, y) => { const z = Object.assign({}, x); for (const f in y) z[f] = Math.max(z[f] || 0, y[f] || 0); return z; });
-  const un = (k, mx) => { const m = new Map(); [...(o[k] || []), ...(n[k] || [])].forEach(v => m.set(v.t, v)); return [...m.values()].sort((x, y) => x.t - y.t).slice(-(mx || 60)); }; r.sp = un('sp', 200); r.rd = un('rd'); r.want = [...new Set([...(n.want || []), ...(o.want || [])])].filter(i => !r.c[i]); r.placed = Math.max(o.placed || 0, n.placed || 0); return r;
+  const un = (k, mx) => { const m = new Map(); [...(o[k] || []), ...(n[k] || [])].forEach(v => m.set(v.t, v)); return [...m.values()].sort((x, y) => x.t - y.t).slice(-(mx || 60)); }; r.sp = un('sp', 200); r.rd = un('rd'); r.want = [...new Set([...(n.want || []), ...(o.want || [])])].filter(i => !r.c[i]); r.placed = Math.max(o.placed || 0, n.placed || 0);
+  /* seviye, en son ölçülen ya da elle seçilen cihazdan gelir */
+  const sz = x => x.lvt || x.placed || 0, y = sz(o) > sz(n) ? o : n; r.lv = y.lv; r.lvt = y.lvt || 0; r.size = y.size; const oz = x => (x.olc && x.olc.t) || 0; r.olc = (oz(o) > oz(n) ? o : n).olc || null; return r;
 };
 
 /* Günlük sayaçlar: w kelime, s cümle, l dinleme sn, p konuşma sn, r okunan kelime, n yeni kelime */
