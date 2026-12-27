@@ -25,7 +25,7 @@ addEventListener('keydown', e => { if (keyFn && !e.ctrlKey && !e.metaKey && !e.a
 function route() {
   if (leave) { const f = leave; leave = null; try { f(); } catch (e) { } } keyFn = null; A.stop(); A.stopUrl(); A.micOff(); A.speakAs = 'l'; closeW();
   const p = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/'), k = p[0]; const f = V[k] || V[''];
-  document.body.dataset.s = k || 'bugun'; $$('#nav a').forEach(a => { const on = a.dataset.k === (k === 'yaz' || k === 'kaynak' || k === 'ayar' || k === 'kur' || k === 'esit' ? 'bosluk' : k === 'yol' ? '' : k); a.toggleAttribute('aria-current', on); if (on) a.setAttribute('aria-current', 'page'); });
+  document.body.dataset.s = k || 'bugun'; $$('#nav a').forEach(a => { const on = a.dataset.k === (k === 'yaz' || k === 'kaynak' || k === 'ayar' || k === 'kur' || k === 'esit' || k === 'mikrofon' ? 'bosluk' : k === 'yol' ? '' : k); a.toggleAttribute('aria-current', on); if (on) a.setAttribute('aria-current', 'page'); });
   f(...p.slice(1)); if (p.length === 1) hero(); scrollTo(0, 0);
 }
 addEventListener('hashchange', route);

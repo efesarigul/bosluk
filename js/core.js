@@ -159,23 +159,30 @@ A.playU = (t, u, rate) => t.au && u.length > 2 ? A.seg(t.au, u[1], u[2], rate) :
 /* ---------- Mikrofon ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 A.canHear = () => !!SR; A.canRec = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-A.mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+/* tabletler kendini çoğu zaman masaüstü diye tanıtır: iPad Mac, Android tablet Linux görünür */
+A.mobile = /Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh|X11; Linux/.test(navigator.userAgent));
+/* Chrome'da tanımaya kaydın ses kanalı verilir; yoksa ikisi ayrı mikrofonları dinleyebiliyor. Edge kanalla boş metin döndürüyor. */
+const KANAL = !A.mobile && /Chrome\//.test(navigator.userAgent) && !/Edg\/|OPR\//.test(navigator.userAgent);
+A.micId = v => { try { if (v != null) localStorage.setItem('bosluk.mikrofon', v); return localStorage.getItem('bosluk.mikrofon') || ''; } catch (e) { return ''; } };
+A.micErr = e => ({ NotFoundError: 'audio-capture', NotReadableError: 'mesgul', AbortError: 'mesgul' }[e && e.name] || 'not-allowed');
 A.hear = o => { /* konuşma tanıma: stop() çağrılana ya da sessizliğe kadar; {p, stop} */
-  o = o || {}; let r, al = [], fin = '', live = '', over = false, err = '', res; const p = new Promise(x => res = x), t0 = Date.now();
+  o = o || {}; let r, al = [], fin = '', live = '', over = false, err = '', res, bos = 0; const p = new Promise(x => res = x), t0 = Date.now();
   const end = () => { if (over) return; over = true; const s = (Date.now() - t0) / 1000; if (!o.nocount) A.add('p', Math.min(s, o.max || 300)); res({ text: (fin + ' ' + live).trim(), err, sec: s, al }); };
   if (!SR) { setTimeout(() => { over = true; res({ text: '', err: 'yok', sec: 0 }); }, 0); return { p, stop() { } }; }
-  const go = () => { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = !!o.long; r.maxAlternatives = o.alts ? 5 : 1;
+  const go = () => { r = new SR(); r.lang = 'en-US'; r.interimResults = true; r.continuous = !!o.long && !A.mobile; const bas = Date.now(); r.maxAlternatives = o.alts ? 5 : 1;
     r.onresult = e => { live = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (o.alts) for (let k = 0; k < e.results[i].length; k++) al.push(e.results[i][k].transcript); if (e.results[i].isFinal) fin += ' ' + e.results[i][0].transcript; else live += e.results[i][0].transcript; } o.on && o.on((fin + ' ' + live).trim()); };
-    r.onerror = e => { if (!(o.long && e.error === 'no-speech')) err = e.error; }; r.onend = () => { if (o.long && !over && !err && !stopped) { fin += ' ' + live; live = ''; try { go(); return; } catch (e) { } } end(); }; r.start(); };
+    r.onerror = e => { if (!(o.long && e.error === 'no-speech')) err = e.error; }; r.onend = () => { if (Date.now() - bas > 700) bos = 0; else if (++bos > 4 && !err) err = 'service-not-allowed'; if (o.long && !over && !err && !stopped) { fin += ' ' + live; live = ''; try { go(); return; } catch (e) { } } end(); }; if (KANAL && o.track && o.track.readyState === 'live') { try { r.start(o.track); return; } catch (e) { } } r.start(); };
   let stopped = false; try { go(); } catch (e) { err = 'hata'; setTimeout(end, 0); }
   return { p, stop() { stopped = true; try { r.stop(); } catch (e) { } setTimeout(end, 1500); } };
 };
-A.hearErr = e => ({ 'not-allowed': A.cloud ? 'Mikrofon açılmadı. Claude uygulamasının içindeysen bu sayfayı Chrome’da aç. Tarayıcıdaysan izin sorusunu onayla.' : 'Mikrofon izni verilmedi. Adres çubuğundaki mikrofon simgesinden izin ver.', 'service-not-allowed': 'Bu tarayıcı konuşma tanımaya izin vermiyor. Chrome ya da Edge ile aç.', 'no-speech': 'Ses duyulmadı. Mikrofona yaklaşıp tekrar dene.', network: 'Konuşma tanıma internet ister. Bağlantını kontrol et.', 'audio-capture': 'Mikrofon bulunamadı.', yok: 'Bu tarayıcıda konuşma tanıma yok. Chrome ya da Edge ile aç; kayıt ve dinleme yine çalışır.' }[e] || (e ? 'Konuşma tanıma durdu (' + e + '). Tekrar dene.' : ''));
+A.hearErr = e => ({ 'not-allowed': A.cloud ? 'Mikrofon açılmadı. Claude uygulamasının içindeysen bu sayfayı Chrome’da aç. Tarayıcıdaysan izin sorusunu onayla.' : 'Mikrofon izni verilmedi. ' + (A.mobile ? 'Telefonun ayarlarında bu uygulamaya ya da tarayıcıya mikrofon izni ver.' : 'Adres çubuğundaki simgeden mikrofona izin ver.') + '', 'service-not-allowed': 'Bu tarayıcı konuşma tanımaya izin vermiyor. Chrome ya da Edge ile aç.', 'no-speech': 'Ses duyulmadı. Mikrofona yaklaşıp tekrar dene.', network: 'Konuşma tanıma internet ister. Bağlantını kontrol et.', 'audio-capture': 'Mikrofon bulunamadı. Takılı olduğundan emin ol.', mesgul: 'Mikrofon açılamadı; başka bir program kullanıyor olabilir. Onu kapatıp tekrar dene.', sessiz: 'Mikrofon açık ama hiç ses gelmiyor. Ayarlar sayfasındaki “Mikrofonu dene” bölümünden başka mikrofon seç.', yok: 'Bu tarayıcıda konuşma tanıma yok. Chrome ya da Edge ile aç; kayıt ve dinleme yine çalışır.' }[e] || (e ? 'Konuşma tanıma durdu (' + e + '). Tekrar dene.' : ''));
 let stream = null;
 A.rec = async o => { /* kayıt: {stop(): Promise<{url, sec}>} */
-  o = o || {}; if (!stream || !stream.active) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true } });
+  o = o || {}; if (!stream || !stream.active) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, ...(A.micId() ? { deviceId: { ideal: A.micId() } } : {}) } });
   const m = new MediaRecorder(stream), b = [], t0 = Date.now(); m.ondataavailable = e => e.data.size && b.push(e.data); m.start();
-  return { stop: () => new Promise(r => { m.onstop = () => { const s = (Date.now() - t0) / 1000; if (!o.nocount) A.add('p', s); r({ url: URL.createObjectURL(new Blob(b, { type: m.mimeType })), sec: s }); }; try { m.stop(); } catch (e) { r(null); } }) };
+  let tepe = null, cx = null, tk = 0; try { cx = new AudioContext(); const an = cx.createAnalyser(), f = new Float32Array(1024); cx.createMediaStreamSource(stream).connect(an); tk = setInterval(() => { if (cx.state !== 'running') return; an.getFloatTimeDomainData(f); let x = 0; for (const y of f) x = Math.max(x, Math.abs(y)); tepe = Math.max(tepe || 0, x); o.level && o.level(x); }, 100); } catch (e) { }
+  const birak = () => { clearInterval(tk); if (cx) { cx.close().catch(() => { }); cx = null; } };
+  return { track: stream.getAudioTracks()[0], stop: () => new Promise(r => { birak(); m.onstop = () => { const s = (Date.now() - t0) / 1000; if (!o.nocount) A.add('p', s); r({ url: URL.createObjectURL(new Blob(b, { type: m.mimeType })), sec: s, tepe }); }; try { m.stop(); } catch (e) { r(null); } }) };
 };
 A.micOff = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
 const pb = new Audio(); A.playUrl = u => new Promise(r => { A.stop(); pb.src = u; pb.onended = () => r(true); pb.onerror = () => r(false); pb.play().catch(() => r(false)); });
